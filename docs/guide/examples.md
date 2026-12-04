@@ -3,8 +3,8 @@
 ## Checking domain availability & expiry
 
 ```ts
-import { lookupDomain } from '@elyess/whoisx-client';
-import { parseDomain } from '@elyess/whoisx-parser';
+import { lookupDomain } from '@elyessz/whoisx-client';
+import { parseDomain } from '@elyessz/whoisx-parser';
 
 const res = await lookupDomain('example.com');
 const domain = parseDomain(res);
@@ -25,7 +25,7 @@ if (domain.isAvailable) {
 Nominet (`.uk`), DENIC (`.de`), JPRS (`.jp`), DNS Belgium (`.be`), TCINET (`.ru`), and Registro.br (`.br`) all map into the same `ParsedDomainRecord` fields:
 
 ```ts
-import { parseDomain } from '@elyess/whoisx-parser';
+import { parseDomain } from '@elyessz/whoisx-parser';
 
 const uk = parseDomain(nominetText, { tld: 'co.uk' });
 console.log(uk.domain, uk.dates.created, uk.nameservers);
@@ -39,8 +39,8 @@ console.log(jp.domain, jp.dates.updated); // JST converted to UTC ISO-8601
 Works for both WHOIS (including RIPE/APNIC `% Abuse contact` comment lines) and RDAP `abuse` entities:
 
 ```ts
-import { lookupIp } from '@elyess/whoisx-client';
-import { parseIp } from '@elyess/whoisx-parser';
+import { lookupIp } from '@elyessz/whoisx-client';
+import { parseIp } from '@elyessz/whoisx-parser';
 
 const ip = parseIp(await lookupIp('8.8.8.8'));
 console.log(ip.cidrs);       // ['8.8.8.0/24']

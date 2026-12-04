@@ -1,6 +1,6 @@
 # Supported Registries & Dialects
 
-WHOIS has no single output format. `@elyess/whoisx-parser` combines a flexible tokenizer (`extractWhoisFields`) with dialect-aware extractors so both standard ICANN responses and regional ccTLD/RIR quirks parse into the same fields.
+WHOIS has no single output format. `@elyessz/whoisx-parser` combines a flexible tokenizer (`extractWhoisFields`) with dialect-aware extractors so both standard ICANN responses and regional ccTLD/RIR quirks parse into the same fields.
 
 ## Domain registries
 

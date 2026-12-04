@@ -93,7 +93,7 @@ export function parseWhois(rawText: string, options: ParseOptions = {}): ParsedR
 
 /**
  * Parses raw WHOIS text, an RFC 9083 RDAP object/JSON string, or a LookupResult
- * returned by @elyess/whoisx-client into a normalized ParsedRecord.
+ * returned by @elyessz/whoisx-client into a normalized ParsedRecord.
  */
 export function parse(input: ParseInput, options: ParseOptions = {}): ParsedRecord {
   if (input === null || input === undefined) {

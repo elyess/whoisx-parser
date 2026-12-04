@@ -4,16 +4,16 @@ WhoisX keeps networking and parsing in two separate packages:
 
 | Package | Repo | Docs | Role |
 | --- | --- | --- | --- |
-| `@elyess/whoisx-client` | [github.com/elyess/whoisx-client](https://github.com/elyess/whoisx-client) | [elyess.github.io/whoisx-client](https://elyess.github.io/whoisx-client/) | Query normalization, IDN, TLD/RIR server discovery, RDAP/WHOIS transports, referrals, retries, and UTF-8 decoding. |
-| `@elyess/whoisx-parser` | [github.com/elyess/whoisx-parser](https://github.com/elyess/whoisx-parser) | [elyess.github.io/whoisx-parser](https://elyess.github.io/whoisx-parser/) | Pure, zero-dependency parsing of raw WHOIS text and RDAP JSON into typed records. |
+| `@elyessz/whoisx-client` | [github.com/elyess/whoisx-client](https://github.com/elyess/whoisx-client) | [elyess.github.io/whoisx-client](https://elyess.github.io/whoisx-client/) | Query normalization, IDN, TLD/RIR server discovery, RDAP/WHOIS transports, referrals, retries, and UTF-8 decoding. |
+| `@elyessz/whoisx-parser` | [github.com/elyess/whoisx-parser](https://github.com/elyess/whoisx-parser) | [elyess.github.io/whoisx-parser](https://elyess.github.io/whoisx-parser/) | Pure, zero-dependency parsing of raw WHOIS text and RDAP JSON into typed records. |
 
 ## How they fit together
 
-`parse()` accepts `ClientLookupResultLike` by structural typing, so you can pass any `LookupResult` from `@elyess/whoisx-client` directly:
+`parse()` accepts `ClientLookupResultLike` by structural typing, so you can pass any `LookupResult` from `@elyessz/whoisx-client` directly:
 
 ```ts
-import { lookupMany } from '@elyess/whoisx-client';
-import { parse } from '@elyess/whoisx-parser';
+import { lookupMany } from '@elyessz/whoisx-client';
+import { parse } from '@elyessz/whoisx-parser';
 
 const settled = await lookupMany(['example.com', '8.8.8.8', 'AS13335']);
 

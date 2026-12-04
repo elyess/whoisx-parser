@@ -40,7 +40,7 @@ describe('unified parse API & whoisx-client compatibility', () => {
     expect(r6.endAutnum).toBe(64520);
   });
 
-  it('accepts @elyess/whoisx-client LookupResult directly for both RDAP and WHOIS', () => {
+  it('accepts @elyessz/whoisx-client LookupResult directly for both RDAP and WHOIS', () => {
     const rdapLookupResult = {
       query: 'example.com',
       normalizedQuery: 'example.com',

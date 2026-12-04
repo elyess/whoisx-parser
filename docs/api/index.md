@@ -10,7 +10,7 @@ Accepts any of:
 - Raw WHOIS text (`string`)
 - An RDAP JSON string (`string`)
 - An RFC 9083 RDAP object (`RdapInput`)
-- A `LookupResult` object from `@elyess/whoisx-client` (`ClientLookupResultLike`)
+- A `LookupResult` object from `@elyessz/whoisx-client` (`ClientLookupResultLike`)
 
 Auto-detects protocol (`rdap` vs `whois`) and record kind (`domain`, `ip`, `asn`). Throws `ParseError` on empty or malformed input.
 

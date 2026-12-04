@@ -18,7 +18,7 @@ export default defineConfig({
   head: [['meta', { name: 'theme-color', content: '#3b82f6' }]],
 
   themeConfig: {
-    siteTitle: '@elyess/whoisx-parser',
+    siteTitle: '@elyessz/whoisx-parser',
 
     search: {
       provider: 'local',
@@ -40,7 +40,7 @@ export default defineConfig({
         text: `v${pkg.version}`,
         items: [
           { text: 'Versions & Changelog', link: '/versions/' },
-          { text: 'npm ↗', link: 'https://www.npmjs.com/package/@elyess/whoisx-parser' },
+          { text: 'npm ↗', link: 'https://www.npmjs.com/package/@elyessz/whoisx-parser' },
           { text: 'Releases ↗', link: 'https://github.com/elyess/whoisx-parser/releases' },
         ],
       },
@@ -86,7 +86,7 @@ export default defineConfig({
 
     socialLinks: [
       { icon: 'github', link: 'https://github.com/elyess/whoisx-parser' },
-      { icon: 'npm', link: 'https://www.npmjs.com/package/@elyess/whoisx-parser' },
+      { icon: 'npm', link: 'https://www.npmjs.com/package/@elyessz/whoisx-parser' },
     ],
 
     editLink: {
@@ -96,7 +96,7 @@ export default defineConfig({
 
     footer: {
       message:
-        'MIT License (<a href="https://github.com/elyess/whoisx-parser/blob/main/LICENSE">LICENSE</a>). Companion client: <a href="https://elyess.github.io/whoisx-client/">@elyess/whoisx-client</a>.',
+        'MIT License (<a href="https://github.com/elyess/whoisx-parser/blob/main/LICENSE">LICENSE</a>). Companion client: <a href="https://elyess.github.io/whoisx-client/">@elyessz/whoisx-client</a>.',
       copyright: 'Copyright © 2025-2026 Elyess Zouaghi',
     },
   },

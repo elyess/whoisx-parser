@@ -139,7 +139,7 @@ export interface ParseOptions {
   readonly includeRawFields?: boolean;
 }
 
-/** Structural match for RFC 9083 RDAP objects (compatible with @elyess/whoisx-client RdapResponse) */
+/** Structural match for RFC 9083 RDAP objects (compatible with @elyessz/whoisx-client RdapResponse) */
 export interface RdapInput {
   readonly objectClassName?: string;
   readonly handle?: string;
@@ -218,7 +218,7 @@ export interface RdapNoticeInput {
   readonly description?: readonly string[];
 }
 
-/** Structural match for @elyess/whoisx-client LookupResult */
+/** Structural match for @elyessz/whoisx-client LookupResult */
 export interface ClientLookupResultLike {
   readonly query?: string;
   readonly normalizedQuery?: string;
