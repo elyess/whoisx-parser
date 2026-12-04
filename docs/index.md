@@ -2,7 +2,7 @@
 layout: home
 
 hero:
-  name: '@elyessz/whoisx-parser'
+  name: 'whoisx-parser'
   text: 'WHOIS & RDAP parser for TypeScript'
   tagline: Zero-dependency parser turning raw WHOIS text and RFC 9083 RDAP JSON into one typed record shape for domains, IPs, CIDRs, and ASNs.
   actions:
@@ -20,7 +20,7 @@ features:
   - title: One shape for WHOIS and RDAP
     details: Parses raw WHOIS text and RFC 9083 RDAP JSON into the same ParsedDomainRecord, ParsedIpRecord, and ParsedAsnRecord types.
   - title: Works directly with whoisx-client
-    details: Pass a LookupResult from @elyessz/whoisx-client straight into parse() with zero glue code and no hard runtime dependency.
+    details: Pass a LookupResult from whoisx-client straight into parse() with zero glue code and no hard runtime dependency.
   - title: Major ccTLDs & all 5 RIRs
     details: Handles ICANN/Verisign, Nominet (.uk), DENIC (.de), JPRS (.jp), AFNIC (.fr), EURid (.eu), .ru, .br, .be, .pl, .kr, plus ARIN, RIPE, APNIC, LACNIC, and AFRINIC.
   - title: Multi-format dates & EPP statuses
@@ -34,12 +34,12 @@ features:
 ## Install
 
 ```bash
-npm install @elyessz/whoisx-parser
+npm install whoisx-parser
 ```
 
 ```ts
-import { lookup } from '@elyessz/whoisx-client';
-import { parse } from '@elyessz/whoisx-parser';
+import { lookup } from 'whoisx-client';
+import { parse } from 'whoisx-parser';
 
 const raw = await lookup('example.com');
 const record = parse(raw);

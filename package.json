@@ -1,5 +1,5 @@
 {
-  "name": "@elyessz/whoisx-parser",
+  "name": "whoisx-parser",
   "version": "0.1.0",
   "description": "Zero-dependency TypeScript parser for raw WHOIS text and RFC 9083 RDAP JSON (domains, IPs, CIDRs, and ASNs).",
   "type": "module",

@@ -1,20 +1,20 @@
-# @elyessz/whoisx-parser
+# whoisx-parser
 
 [![CI](https://github.com/elyess/whoisx-parser/actions/workflows/ci.yml/badge.svg)](https://github.com/elyess/whoisx-parser/actions/workflows/ci.yml)
 [![Docs](https://github.com/elyess/whoisx-parser/actions/workflows/docs.yml/badge.svg)](https://elyess.github.io/whoisx-parser/)
-[![npm version](https://img.shields.io/npm/v/@elyessz/whoisx-parser.svg)](https://www.npmjs.com/package/@elyessz/whoisx-parser)
+[![npm version](https://img.shields.io/npm/v/whoisx-parser.svg)](https://www.npmjs.com/package/whoisx-parser)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 Zero-dependency TypeScript parser for raw WHOIS text and RFC 9083 RDAP JSON. Turns domain, IP network, and ASN responses into one consistent typed shape.
 
-Part of the WhoisX project alongside [@elyessz/whoisx-client](https://github.com/elyess/whoisx-client).
+Part of the WhoisX project alongside [whoisx-client](https://github.com/elyess/whoisx-client).
 
 [Documentation](https://elyess.github.io/whoisx-parser/)
 
 ## What it does
 
 - Parses raw WHOIS text and RFC 9083 RDAP JSON into the same typed record union (`ParsedDomainRecord | ParsedIpRecord | ParsedAsnRecord`).
-- Accepts `@elyessz/whoisx-client` `LookupResult` objects directly without needing it as a dependency.
+- Accepts `whoisx-client` `LookupResult` objects directly without needing it as a dependency.
 - Handles ICANN / gTLD output plus ccTLD dialects: Nominet (`.uk`), DENIC (`.de`), AFNIC (`.fr`), JPRS (`.jp`), EURid (`.eu`), TCINET (`.ru`), Registro.br (`.br`), DNS Belgium (`.be`), NIC.it (`.it`), NIC.pl (`.pl`), KRNIC (`.kr`), IIS (`.se`), CNNIC (`.cn`), and auDA (`.au`).
 - Parses IPv4, IPv6, CIDR, and ASN output from ARIN, RIPE NCC, APNIC, LACNIC, and AFRINIC, including `% Abuse contact` comment lines.
 - Normalizes ~15+ WHOIS date formats to ISO-8601 UTC and normalizes EPP/RDAP status strings.
@@ -24,16 +24,16 @@ Part of the WhoisX project alongside [@elyessz/whoisx-client](https://github.com
 ## Install
 
 ```bash
-npm install @elyessz/whoisx-parser
+npm install whoisx-parser
 ```
 
 ## Usage
 
-### With `@elyessz/whoisx-client`
+### With `whoisx-client`
 
 ```ts
-import { lookup } from '@elyessz/whoisx-client';
-import { parse } from '@elyessz/whoisx-parser';
+import { lookup } from 'whoisx-client';
+import { parse } from 'whoisx-parser';
 
 const response = await lookup('example.com');
 const record = parse(response);
@@ -48,7 +48,7 @@ if (record.kind === 'domain') {
 ### Standalone (raw WHOIS text or RDAP JSON)
 
 ```ts
-import { parse, parseDomain, parseIp, parseAsn, parseRdap } from '@elyessz/whoisx-parser';
+import { parse, parseDomain, parseIp, parseAsn, parseRdap } from 'whoisx-parser';
 
 const domain = parseDomain(rawWhoisText);
 const ip = parseIp(arinText);

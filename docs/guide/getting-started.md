@@ -1,6 +1,6 @@
 # Getting Started
 
-`@elyessz/whoisx-parser` takes raw WHOIS text, an RFC 9083 RDAP JSON payload, or a `LookupResult` from [`@elyessz/whoisx-client`](https://elyess.github.io/whoisx-client/) and returns a normalized, strongly typed record.
+`whoisx-parser` takes raw WHOIS text, an RFC 9083 RDAP JSON payload, or a `LookupResult` from [`whoisx-client`](https://elyess.github.io/whoisx-client/) and returns a normalized, strongly typed record.
 
 ## Requirements
 
@@ -12,26 +12,26 @@
 ::: code-group
 
 ```bash [npm]
-npm install @elyessz/whoisx-parser
+npm install whoisx-parser
 ```
 
 ```bash [pnpm]
-pnpm add @elyessz/whoisx-parser
+pnpm add whoisx-parser
 ```
 
 ```bash [yarn]
-yarn add @elyessz/whoisx-parser
+yarn add whoisx-parser
 ```
 
 :::
 
 ## Basic usage
 
-### Pairing with `@elyessz/whoisx-client`
+### Pairing with `whoisx-client`
 
 ```ts
-import { lookup } from '@elyessz/whoisx-client';
-import { parse } from '@elyessz/whoisx-parser';
+import { lookup } from 'whoisx-client';
+import { parse } from 'whoisx-parser';
 
 const lookupResult = await lookup('example.com');
 const record = parse(lookupResult);
@@ -48,7 +48,7 @@ if (record.kind === 'domain') {
 ### Parsing raw WHOIS text
 
 ```ts
-import { parseWhois, parseDomain, parseIp, parseAsn } from '@elyessz/whoisx-parser';
+import { parseWhois, parseDomain, parseIp, parseAsn } from 'whoisx-parser';
 
 // Auto-detects domain vs IP vs ASN
 const record = parseWhois(rawText);
@@ -62,7 +62,7 @@ const asn = parseAsn(rawRipeAsnText);
 ### Parsing RDAP JSON
 
 ```ts
-import { parseRdap } from '@elyessz/whoisx-parser';
+import { parseRdap } from 'whoisx-parser';
 
 const record = parseRdap({
   objectClassName: 'domain',
