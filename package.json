@@ -1,0 +1,77 @@
+{
+  "name": "@elyess/whoisx-parser",
+  "version": "0.1.0",
+  "description": "Zero-dependency TypeScript parser for raw WHOIS text and RFC 9083 RDAP JSON (domains, IPs, CIDRs, and ASNs).",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "clean": "rimraf dist coverage *.tsbuildinfo",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src test",
+    "lint:fix": "eslint src test --fix",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\" \"*.{json,md,mjs,ts}\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\" \"*.{json,md,mjs,ts}\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs",
+    "prepublishOnly": "npm run clean && npm run typecheck && npm run lint && npm run test && npm run build"
+  },
+  "license": "MIT",
+  "author": "Elyess Zouaghi",
+  "homepage": "https://elyess.github.io/whoisx-parser/",
+  "bugs": {
+    "url": "https://github.com/elyess/whoisx-parser/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/elyess/whoisx-parser.git"
+  },
+  "keywords": [
+    "whois",
+    "rdap",
+    "parser",
+    "domain",
+    "ip",
+    "asn",
+    "dns",
+    "rfc9083",
+    "typescript"
+  ],
+  "devDependencies": {
+    "@eslint/js": "^9.35.0",
+    "@types/node": "^24.5.0",
+    "@typescript-eslint/eslint-plugin": "^8.44.0",
+    "@typescript-eslint/parser": "^8.44.0",
+    "@vitest/coverage-v8": "^2.1.1",
+    "eslint": "^9.35.0",
+    "eslint-config-prettier": "^9.1.0",
+    "prettier": "^3.3.3",
+    "rimraf": "^5.0.9",
+    "tsup": "^8.3.0",
+    "typescript": "^5.9.2",
+    "vitepress": "^1.6.3",
+    "vitest": "^2.1.1"
+  }
+}
