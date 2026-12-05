@@ -9,6 +9,15 @@
 | `0.2.x` | Node `>= 18.17` / Bun / Deno / Web | Pure ESM | `>= 5.0` | Active |
 | `0.1.x` | Node `>= 18.17` / Bun / Deno / Web | Pure ESM | `>= 5.0` | Superseded |
 
+## v0.2.2
+
+Parsing improvements and real-world fixture suite.
+
+- Prefer RDAP registrar `rel: 'about'` links over `rel: 'self'` links.
+- Extract indented `Admin Contact` and `Technical Contact` sections (such as NIC.it `.it`).
+- Ignore bare `http://`/`https://` URLs and IPv6 literals inside indented WHOIS blocks so they don't pollute `rawFields`.
+- Add offline real-world fixture tests (`test/real-world.spec.ts`) covering gTLDs, ccTLDs, IPv4, IPv6, and ASNs.
+
 ## v0.2.1
 
 Follow-up fix from post-release review.
