@@ -26,6 +26,9 @@ describe('util/dates', () => {
   it('returns undefined for historic "before ..." strings and invalid dates', () => {
     expect(parseWhoisDate('before Aug-1996')).toBeUndefined();
     expect(parseWhoisDate('2024-02-31')).toBeUndefined();
+    expect(parseWhoisDate('2024-02-31T00:00:00Z')).toBeUndefined();
+    expect(parseWhoisDate('2024-02-31T10:20:30.123Z')).toBeUndefined();
+    expect(parseWhoisDate('2024-05-12T10:20:30.123Z')).toBe('2024-05-12T10:20:30.123Z');
     expect(parseWhoisDate('not-a-date')).toBeUndefined();
     expect(parseWhoisDate(undefined)).toBeUndefined();
   });

@@ -1,8 +1,4 @@
-export type ParseErrorCode =
-  | 'empty_input'
-  | 'invalid_input'
-  | 'invalid_rdap'
-  | 'unsupported_kind';
+export type ParseErrorCode = 'empty_input' | 'invalid_input' | 'invalid_rdap';
 
 export class ParseError extends Error {
   public readonly code: ParseErrorCode;

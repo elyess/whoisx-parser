@@ -136,7 +136,8 @@ function extractRdapRegistrar(
 function extractRdapDates(rdap: RdapInput, warnings: string[]): ParsedDates {
   const raw: Record<string, string> = {};
   let createdRaw: string | undefined;
-  let updatedRaw: string | undefined;
+  let lastChangedRaw: string | undefined;
+  let dbUpdatedRaw: string | undefined;
   let expiresRaw: string | undefined;
   let transferredRaw: string | undefined;
 
@@ -146,11 +147,13 @@ function extractRdapDates(rdap: RdapInput, warnings: string[]): ParsedDates {
     if (!action || !date) continue;
 
     if (action === 'registration' && !createdRaw) createdRaw = date;
-    else if ((action === 'last changed' || action === 'last update of rdap database') && !updatedRaw)
-      updatedRaw = date;
+    else if (action === 'last changed' && !lastChangedRaw) lastChangedRaw = date;
+    else if (action === 'last update of rdap database' && !dbUpdatedRaw) dbUpdatedRaw = date;
     else if (action === 'expiration' && !expiresRaw) expiresRaw = date;
     else if (action === 'transfer' && !transferredRaw) transferredRaw = date;
   }
+
+  const updatedRaw = lastChangedRaw ?? dbUpdatedRaw;
 
   if (createdRaw) raw['created'] = createdRaw;
   if (updatedRaw) raw['updated'] = updatedRaw;
@@ -271,6 +274,39 @@ function parseRdapDomain(
   };
 }
 
+function extractRdapRirMetadata(
+  rdap: RdapInput,
+  contacts: readonly ParsedContact[],
+): {
+  readonly organization?: string;
+  readonly orgId?: string;
+  readonly abuseEmails: readonly string[];
+  readonly description: readonly string[];
+} {
+  const primaryOrg =
+    contacts.find((c) => c.role === 'registrant') ??
+    contacts.find((c) => c.role === 'admin') ??
+    contacts[0];
+  const organization = primaryOrg?.organization ?? primaryOrg?.name;
+
+  const abuseEmails = dedupeStrings(
+    contacts
+      .filter((c) => c.role === 'abuse' && c.email)
+      .map((c) => c.email as string),
+  );
+
+  const description = dedupeStrings(
+    (rdap.remarks ?? []).flatMap((r) => r.description ?? []),
+  );
+
+  return {
+    ...(organization !== undefined && { organization }),
+    ...(primaryOrg?.handle !== undefined && { orgId: primaryOrg.handle }),
+    abuseEmails,
+    description,
+  };
+}
+
 function parseRdapIp(
   rdap: RdapInput,
   dates: ParsedDates,
@@ -298,21 +334,7 @@ function parseRdapIp(
       .filter(Boolean),
   );
 
-  const primaryOrg =
-    contacts.find((c) => c.role === 'registrant') ??
-    contacts.find((c) => c.role === 'admin') ??
-    contacts[0];
-  const organization = primaryOrg?.organization ?? primaryOrg?.name;
-
-  const abuseEmails = dedupeStrings(
-    contacts
-      .filter((c) => c.role === 'abuse' && c.email)
-      .map((c) => c.email as string),
-  );
-
-  const description = dedupeStrings(
-    (rdap.remarks ?? []).flatMap((r) => r.description ?? []),
-  );
+  const { organization, orgId, abuseEmails, description } = extractRdapRirMetadata(rdap, contacts);
 
   return {
     kind: 'ip',
@@ -331,7 +353,7 @@ function parseRdapIp(
     ...(rdap.parentHandle !== undefined && { parent: rdap.parentHandle }),
     ...(rdap.type !== undefined && { netType: rdap.type }),
     ...(organization !== undefined && { organization }),
-    ...(primaryOrg?.handle !== undefined && { orgId: primaryOrg.handle }),
+    ...(orgId !== undefined && { orgId }),
     ...(rdap.country !== undefined && { country: rdap.country.toUpperCase() }),
     originAsns: [],
     abuseEmails,
@@ -355,21 +377,7 @@ function parseRdapAsn(
   const asn = startAutnum;
   const asNumber = asn !== undefined ? `AS${asn}` : undefined;
 
-  const primaryOrg =
-    contacts.find((c) => c.role === 'registrant') ??
-    contacts.find((c) => c.role === 'admin') ??
-    contacts[0];
-  const organization = primaryOrg?.organization ?? primaryOrg?.name;
-
-  const abuseEmails = dedupeStrings(
-    contacts
-      .filter((c) => c.role === 'abuse' && c.email)
-      .map((c) => c.email as string),
-  );
-
-  const description = dedupeStrings(
-    (rdap.remarks ?? []).flatMap((r) => r.description ?? []),
-  );
+  const { organization, orgId, abuseEmails, description } = extractRdapRirMetadata(rdap, contacts);
 
   return {
     kind: 'asn',
@@ -385,7 +393,7 @@ function parseRdapAsn(
     ...(rdap.name !== undefined && { name: rdap.name }),
     ...(rdap.handle !== undefined && { handle: rdap.handle }),
     ...(organization !== undefined && { organization }),
-    ...(primaryOrg?.handle !== undefined && { orgId: primaryOrg.handle }),
+    ...(orgId !== undefined && { orgId }),
     ...(rdap.country !== undefined && { country: rdap.country.toUpperCase() }),
     abuseEmails,
     description,

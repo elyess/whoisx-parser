@@ -359,15 +359,16 @@ export function parseWhoisDomain(
     if (contact) contacts.push(contact);
   }
 
-  const isRateLimited = detectRateLimit(rawText);
+  const hasRecordData = Boolean(
+    domain || registryId || registrar || nameservers.length > 0 || dates.created || dates.expires,
+  );
+  // Don't mark as rate-limited or available if actual registration fields were parsed
+  // (except DENIC/EURid explicit Status: free/available)
+  const isRateLimited = !hasRecordData && detectRateLimit(rawText);
   const isReserved = detectReserved(rawText);
   const isPrivacyProtected =
     detectPrivacyProtected(rawText) || contacts.some((c) => c.isRedacted);
 
-  const hasRecordData = Boolean(
-    domain || registryId || registrar || nameservers.length > 0 || dates.created || dates.expires,
-  );
-  // Don't mark as available if actual registration fields were parsed (except DENIC/EURid explicit Status: free/available)
   const explicitFreeStatus = rawStatuses.some((s) =>
     /^(?:free|available|not registered)$/i.test(s.trim()),
   );

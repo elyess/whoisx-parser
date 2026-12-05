@@ -133,8 +133,6 @@ export interface ParseOptions {
   readonly kind?: RecordKind;
   /** Optional TLD hint (e.g. 'uk', 'de', 'jp') to help disambiguate registry formats */
   readonly tld?: string;
-  /** Optional source server hostname or URL hint */
-  readonly source?: string;
   /** Include extracted raw WHOIS key-value map on the result (default: false) */
   readonly includeRawFields?: boolean;
 }

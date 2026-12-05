@@ -1,5 +1,4 @@
-import type { ParsedContact, ParsedDates, ParsedIpRecord, ParseOptions } from '../types.js';
-import { parseWhoisDate } from '../util/dates.js';
+import type { ParsedContact, ParsedIpRecord, ParseOptions } from '../types.js';
 import {
   allFields,
   dedupeStrings,
@@ -16,7 +15,8 @@ import {
   detectReserved,
 } from '../util/status.js';
 
-const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+import { buildRirAbuseContact, extractRirAbuseEmails, extractRirDates } from './rir.js';
+
 const CIDR_RE = /(?:[0-9a-f:.]+)\/\d{1,3}/gi;
 const ASN_TOKEN_RE = /\bAS(\d{1,10})\b/gi;
 
@@ -38,51 +38,6 @@ function parseRange(range: string | undefined): {
     return { ipVersion };
   }
   return {};
-}
-
-function extractAbuseEmails(extracted: ExtractedFields): string[] {
-  const emails: string[] = [];
-
-  for (const val of allFields(extracted.fields, [
-    'orgabuseemail',
-    'abuse-mailbox',
-    'e-mail',
-    'abuse email',
-  ])) {
-    const found = val.match(EMAIL_RE);
-    if (found) emails.push(...found);
-  }
-
-  // RIPE/APNIC often include "% Abuse contact for '1.0.0.0 - 1.255.255.255' is 'abuse@example.net'"
-  for (const notice of extracted.notices) {
-    if (/abuse/i.test(notice)) {
-      const found = notice.match(EMAIL_RE);
-      if (found) emails.push(...found);
-    }
-  }
-
-  return dedupeStrings(emails);
-}
-
-function extractIpDates(extracted: ExtractedFields, warnings: string[]): ParsedDates {
-  const raw: Record<string, string> = {};
-  const createdRaw = firstField(extracted.fields, ['regdate', 'created']);
-  const updatedRaw = firstField(extracted.fields, ['updated', 'last-modified', 'changed']);
-
-  if (createdRaw) raw['created'] = createdRaw;
-  if (updatedRaw) raw['updated'] = updatedRaw;
-
-  const created = parseWhoisDate(createdRaw);
-  const updated = parseWhoisDate(updatedRaw);
-
-  if (createdRaw && !created) warnings.push(`Unparseable created date: ${createdRaw}`);
-  if (updatedRaw && !updated) warnings.push(`Unparseable updated date: ${updatedRaw}`);
-
-  return {
-    ...(created !== undefined && { created }),
-    ...(updated !== undefined && { updated }),
-    raw,
-  };
 }
 
 /** Parses raw IP network WHOIS text from ARIN, RIPE, APNIC, LACNIC, or AFRINIC. */
@@ -128,20 +83,13 @@ export function parseWhoisIp(
     }),
   );
 
-  const abuseEmails = extractAbuseEmails(extracted);
-  const dates = extractIpDates(extracted, warnings);
+  const abuseEmails = extractRirAbuseEmails(extracted);
+  const dates = extractRirDates(extracted, warnings);
 
   const contacts: ParsedContact[] = [];
-  if (abuseEmails.length > 0) {
-    const abuseName = firstField(extracted.fields, ['orgabusename', 'abuse-c']);
-    const abusePhone = firstField(extracted.fields, ['orgabusephone']);
-    contacts.push({
-      role: 'abuse',
-      ...(abuseName !== undefined && { name: abuseName }),
-      ...(abuseEmails[0] !== undefined && { email: abuseEmails[0] }),
-      ...(abusePhone !== undefined && { phone: abusePhone }),
-      isRedacted: false,
-    });
+  const abuseContact = buildRirAbuseContact(extracted, abuseEmails);
+  if (abuseContact) {
+    contacts.push(abuseContact);
   }
 
   const techEmail = firstField(extracted.fields, ['orgtechemail']);
@@ -157,10 +105,10 @@ export function parseWhoisIp(
     });
   }
 
-  const isRateLimited = detectRateLimit(rawText);
+  const hasRecordData = Boolean(range || cidrs.length > 0 || netName || handle || organization);
+  const isRateLimited = !hasRecordData && detectRateLimit(rawText);
   const isReserved = detectReserved(rawText);
   const isPrivacyProtected = detectPrivacyProtected(rawText);
-  const hasRecordData = Boolean(range || cidrs.length > 0 || netName || handle || organization);
   const isAvailable = !isRateLimited && !isReserved && !hasRecordData && detectAvailability(rawText);
 
   const status = classifyRegistrationStatus({

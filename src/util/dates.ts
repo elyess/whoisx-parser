@@ -100,9 +100,27 @@ export function parseWhoisDate(raw: string | undefined): string | undefined {
   }
 
   // Standard ISO-8601 with explicit offset or Z
-  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/i.test(cleaned)) {
-    const ms = Date.parse(cleaned);
-    return Number.isNaN(ms) ? undefined : new Date(ms).toISOString();
+  const iso =
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:?\d{2})$/i.exec(
+      cleaned,
+    );
+  if (iso?.[1] && iso[2] && iso[3] && iso[4] && iso[5] && iso[6] && iso[8]) {
+    const offset = parseTimezoneOffset(iso[8]);
+    const base = toIsoUtc(
+      Number(iso[1]),
+      Number(iso[2]) - 1,
+      Number(iso[3]),
+      Number(iso[4]),
+      Number(iso[5]),
+      Number(iso[6]),
+      offset,
+    );
+    if (!base) return undefined;
+    if (iso[7]) {
+      const ms = Date.parse(cleaned);
+      return Number.isNaN(ms) ? base : new Date(ms).toISOString();
+    }
+    return base;
   }
 
   // YYYY-MM-DD / YYYY/MM/DD / YYYY.MM.DD with optional time & timezone (also KRNIC "2005. 01. 15")

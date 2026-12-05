@@ -196,5 +196,12 @@ Nameservers:
     expect(historic.dates.created).toBeUndefined();
     expect(historic.dates.raw['created']).toBe('before Aug-1996');
     expect(historic.warnings).toHaveLength(1);
+
+    // Legal footers mentioning rate limiting must not mark valid registered domains as rate_limited
+    const withLegalFooter = parseWhoisDomain(
+      'Domain Name: EXAMPLE.COM\nRegistrar: Example Registrar\nCreation Date: 2020-01-01T00:00:00Z\n% Automated queries are subject to rate limiting.\n',
+    );
+    expect(withLegalFooter.status).toBe('registered');
+    expect(withLegalFooter.isRateLimited).toBe(false);
   });
 });

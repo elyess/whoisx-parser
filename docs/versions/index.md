@@ -6,7 +6,18 @@
 
 | Version | Runtime | Format | TypeScript | Status |
 | --- | --- | --- | --- | --- |
-| `0.1.x` | Node `>= 18.17` / Bun / Deno / Web | Pure ESM | `>= 5.0` | Active |
+| `0.2.x` | Node `>= 18.17` / Bun / Deno / Web | Pure ESM | `>= 5.0` | Active |
+| `0.1.x` | Node `>= 18.17` / Bun / Deno / Web | Pure ESM | `>= 5.0` | Superseded |
+
+## v0.2.0
+
+Parsing accuracy fixes and cleanup.
+
+- Prevent valid registered domain, IP, and ASN records from being misclassified as `rate_limited` when legal footers mention rate limiting.
+- Stop leaking generic RIR `e-mail:` contact fields into `abuseEmails` on IP records, and share RIR date/abuse helpers across IP and ASN parsers.
+- Prefer RDAP `'last changed'` over `'last update of rdap database'` regardless of event order.
+- Validate ISO-8601 calendar dates through `toIsoUtc` so impossible dates like `2024-02-31T00:00:00Z` return `undefined`.
+- Breaking cleanup: removed unread `ParseOptions.source` and unused `'unsupported_kind'` from `ParseErrorCode`.
 
 ## v0.1.0
 

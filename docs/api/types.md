@@ -41,7 +41,7 @@ Adds `asn` (numeric), `asNumber` (`'AS...'`), `startAutnum`, `endAutnum`, `name`
 ## `ParseError`
 
 ```ts
-type ParseErrorCode = 'empty_input' | 'invalid_input' | 'invalid_rdap' | 'unsupported_kind';
+type ParseErrorCode = 'empty_input' | 'invalid_input' | 'invalid_rdap';
 
 class ParseError extends Error {
   readonly code: ParseErrorCode;

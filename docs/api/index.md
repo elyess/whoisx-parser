@@ -69,7 +69,6 @@ Parses an RFC 9083 RDAP object or JSON string directly into `ParsedDomainRecord 
 interface ParseOptions {
   readonly kind?: 'domain' | 'ip' | 'asn';
   readonly tld?: string;
-  readonly source?: string;
   readonly includeRawFields?: boolean;
 }
 ```

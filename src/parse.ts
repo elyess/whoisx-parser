@@ -118,7 +118,6 @@ export function parse(input: ParseInput, options: ParseOptions = {}): ParsedReco
       ...options,
       ...(inferredKind !== undefined && { kind: inferredKind }),
       ...(options.tld === undefined && input.tld !== undefined && { tld: input.tld }),
-      ...(options.source === undefined && input.source !== undefined && { source: input.source }),
     };
 
     if (input.protocol === 'rdap' && input.rdap) {

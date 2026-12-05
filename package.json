@@ -22,7 +22,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "clean": "rimraf dist coverage *.tsbuildinfo",
+    "clean": "node -e \"import('node:fs').then(fs => ['dist','coverage','tsconfig.tsbuildinfo','tsconfig.build.tsbuildinfo'].forEach(p => fs.rmSync(p, { recursive: true, force: true })))\"",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint src test",
     "lint:fix": "eslint src test --fix",
@@ -68,7 +68,6 @@
     "eslint": "^9.35.0",
     "eslint-config-prettier": "^9.1.0",
     "prettier": "^3.3.3",
-    "rimraf": "^5.0.9",
     "tsup": "^8.3.0",
     "typescript": "^5.9.2",
     "vitepress": "^1.6.3",

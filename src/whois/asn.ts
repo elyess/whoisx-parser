@@ -1,5 +1,4 @@
-import type { ParsedAsnRecord, ParsedContact, ParsedDates, ParseOptions } from '../types.js';
-import { parseWhoisDate } from '../util/dates.js';
+import type { ParsedAsnRecord, ParsedContact, ParseOptions } from '../types.js';
 import {
   allFields,
   dedupeStrings,
@@ -16,7 +15,7 @@ import {
   detectReserved,
 } from '../util/status.js';
 
-const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+import { buildRirAbuseContact, extractRirAbuseEmails, extractRirDates } from './rir.js';
 
 function parseAsnField(raw: string | undefined): {
   asn?: number;
@@ -37,27 +36,6 @@ function parseAsnField(raw: string | undefined): {
     return { asn: num, asNumber: `AS${num}`, startAutnum: num, endAutnum: num };
   }
   return {};
-}
-
-function extractAsnDates(extracted: ExtractedFields, warnings: string[]): ParsedDates {
-  const raw: Record<string, string> = {};
-  const createdRaw = firstField(extracted.fields, ['regdate', 'created']);
-  const updatedRaw = firstField(extracted.fields, ['updated', 'last-modified', 'changed']);
-
-  if (createdRaw) raw['created'] = createdRaw;
-  if (updatedRaw) raw['updated'] = updatedRaw;
-
-  const created = parseWhoisDate(createdRaw);
-  const updated = parseWhoisDate(updatedRaw);
-
-  if (createdRaw && !created) warnings.push(`Unparseable created date: ${createdRaw}`);
-  if (updatedRaw && !updated) warnings.push(`Unparseable updated date: ${updatedRaw}`);
-
-  return {
-    ...(created !== undefined && { created }),
-    ...(updated !== undefined && { updated }),
-    raw,
-  };
 }
 
 /** Parses raw ASN WHOIS text from ARIN, RIPE, APNIC, LACNIC, or AFRINIC. */
@@ -84,38 +62,19 @@ export function parseWhoisAsn(
   const country = firstField(extracted.fields, ['country']);
   const description = dedupeStrings(allFields(extracted.fields, ['descr', 'comment']));
 
-  const abuseEmails: string[] = [];
-  for (const val of allFields(extracted.fields, ['orgabuseemail', 'abuse-mailbox'])) {
-    const found = val.match(EMAIL_RE);
-    if (found) abuseEmails.push(...found);
-  }
-  for (const notice of extracted.notices) {
-    if (/abuse/i.test(notice)) {
-      const found = notice.match(EMAIL_RE);
-      if (found) abuseEmails.push(...found);
-    }
-  }
-  const uniqueAbuse = dedupeStrings(abuseEmails);
-
+  const uniqueAbuse = extractRirAbuseEmails(extracted);
   const contacts: ParsedContact[] = [];
-  if (uniqueAbuse.length > 0) {
-    const abuseName = firstField(extracted.fields, ['orgabusename', 'abuse-c']);
-    const abusePhone = firstField(extracted.fields, ['orgabusephone']);
-    contacts.push({
-      role: 'abuse',
-      ...(abuseName !== undefined && { name: abuseName }),
-      ...(uniqueAbuse[0] !== undefined && { email: uniqueAbuse[0] }),
-      ...(abusePhone !== undefined && { phone: abusePhone }),
-      isRedacted: false,
-    });
+  const abuseContact = buildRirAbuseContact(extracted, uniqueAbuse);
+  if (abuseContact) {
+    contacts.push(abuseContact);
   }
 
-  const dates = extractAsnDates(extracted, warnings);
+  const dates = extractRirDates(extracted, warnings);
 
-  const isRateLimited = detectRateLimit(rawText);
+  const hasRecordData = Boolean(asnInfo.asn !== undefined || name || handle || organization);
+  const isRateLimited = !hasRecordData && detectRateLimit(rawText);
   const isReserved = detectReserved(rawText);
   const isPrivacyProtected = detectPrivacyProtected(rawText);
-  const hasRecordData = Boolean(asnInfo.asn !== undefined || name || handle || organization);
   const isAvailable = !isRateLimited && !isReserved && !hasRecordData && detectAvailability(rawText);
 
   const status = classifyRegistrationStatus({

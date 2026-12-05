@@ -69,6 +69,17 @@ origin:         AS15169
     expect(res.originAsns).toEqual(['AS15169']);
     expect(res.abuseEmails).toEqual(['network-abuse@google.com']);
     expect(res.description).toEqual(['Google Ireland Limited']);
+
+    // Generic contact e-mail fields must not leak into abuseEmails
+    const withPersonEmail = parseWhoisIp(`
+% Abuse contact for '193.0.6.0 - 193.0.6.255' is 'abuse@isp.example'
+inetnum:        193.0.6.0 - 193.0.6.255
+netname:        ISP-NET
+person:         John Doe
+e-mail:         john.doe@isp.example
+`);
+    expect(withPersonEmail.abuseEmails).toEqual(['abuse@isp.example']);
+    expect(withPersonEmail.contacts[0]?.email).toBe('abuse@isp.example');
   });
 
   it('parses ARIN and RIPE ASN WHOIS responses', () => {

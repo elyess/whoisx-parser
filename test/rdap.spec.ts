@@ -118,6 +118,17 @@ describe('rdap/parser & rdap/vcard', () => {
     });
     expect(res.isPrivacyProtected).toBe(true);
     expect(res.notices).toContain('Terms of Use');
+
+    // Prefer "last changed" over "last update of RDAP database" regardless of event order
+    const ordered = parseRdap({
+      objectClassName: 'domain',
+      ldhName: 'example.com',
+      events: [
+        { eventAction: 'last update of RDAP database', eventDate: '2026-12-05T15:00:00Z' },
+        { eventAction: 'last changed', eventDate: '2024-01-10T08:00:00Z' },
+      ],
+    });
+    expect(ordered.dates.updated).toBe('2024-01-10T08:00:00.000Z');
   });
 
   it('parses RDAP IP network and ASN objects', () => {
