@@ -1,9 +1,10 @@
 # WhoisX & `whoisx-client`
 
-WhoisX keeps networking and parsing in two separate packages:
+WhoisX keeps networking and parsing in two separate packages, with an optional umbrella package if you want both in one install:
 
 | Package | Repo | Docs | Role |
 | --- | --- | --- | --- |
+| `whoisx` | [github.com/elyess/whoisx](https://github.com/elyess/whoisx) | [README](https://github.com/elyess/whoisx#readme) | Umbrella package re-exporting both packages (`whoisx`, `whoisx/client`, `whoisx/parser`) plus a combined `whois()` helper. |
 | `whoisx-client` | [github.com/elyess/whoisx-client](https://github.com/elyess/whoisx-client) | [elyess.github.io/whoisx-client](https://elyess.github.io/whoisx-client/) | Query normalization, IDN, TLD/RIR server discovery, RDAP/WHOIS transports, referrals, retries, and UTF-8 decoding. |
 | `whoisx-parser` | [github.com/elyess/whoisx-parser](https://github.com/elyess/whoisx-parser) | [elyess.github.io/whoisx-parser](https://elyess.github.io/whoisx-parser/) | Pure, zero-dependency parsing of raw WHOIS text and RDAP JSON into typed records. |
 

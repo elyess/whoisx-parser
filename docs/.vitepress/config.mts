@@ -32,6 +32,7 @@ export default defineConfig({
         text: 'Ecosystem',
         items: [
           { text: 'WhoisX Overview', link: '/guide/ecosystem' },
+          { text: 'whoisx (umbrella) ↗', link: 'https://github.com/elyess/whoisx' },
           { text: 'whoisx-client Docs ↗', link: 'https://elyess.github.io/whoisx-client/' },
           { text: 'whoisx-client GitHub ↗', link: 'https://github.com/elyess/whoisx-client' },
         ],

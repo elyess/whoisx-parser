@@ -7,7 +7,7 @@
 
 Zero-dependency TypeScript parser for raw WHOIS text and RFC 9083 RDAP JSON. Turns domain, IP network, and ASN responses into one consistent typed shape.
 
-Part of the WhoisX project alongside [whoisx-client](https://github.com/elyess/whoisx-client).
+Part of the WhoisX project alongside [whoisx-client](https://github.com/elyess/whoisx-client) and the [whoisx](https://github.com/elyess/whoisx) umbrella package.
 
 [Documentation](https://elyess.github.io/whoisx-parser/)
 
@@ -25,6 +25,12 @@ Part of the WhoisX project alongside [whoisx-client](https://github.com/elyess/w
 
 ```bash
 npm install whoisx-parser
+```
+
+Want both the client and parser together with a combined `whois()` helper? Install the umbrella package instead:
+
+```bash
+npm install whoisx
 ```
 
 ## Usage
