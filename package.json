@@ -1,6 +1,6 @@
 {
   "name": "whoisx-parser",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Zero-dependency TypeScript parser for raw WHOIS text and RFC 9083 RDAP JSON (domains, IPs, CIDRs, and ASNs).",
   "type": "module",
   "sideEffects": false,
