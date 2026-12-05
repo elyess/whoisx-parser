@@ -9,6 +9,12 @@
 | `0.2.x` | Node `>= 18.17` / Bun / Deno / Web | Pure ESM | `>= 5.0` | Active |
 | `0.1.x` | Node `>= 18.17` / Bun / Deno / Web | Pure ESM | `>= 5.0` | Superseded |
 
+## v0.2.1
+
+Follow-up fix from post-release review.
+
+- Keep WHOIS rate-limit replies that echo only a bare `Domain:` line classified as `rate_limited` while still ignoring rate-limit mentions in legal footers on registered records.
+
 ## v0.2.0
 
 Parsing accuracy fixes and cleanup.

@@ -203,5 +203,12 @@ Nameservers:
     );
     expect(withLegalFooter.status).toBe('registered');
     expect(withLegalFooter.isRateLimited).toBe(false);
+
+    // Rate-limit replies that echo only the Domain: line must still classify as rate_limited
+    const echoedRateLimit = parseWhoisDomain(
+      'Domain: example.de\n% Number of allowed queries exceeded.\n',
+    );
+    expect(echoedRateLimit.status).toBe('rate_limited');
+    expect(echoedRateLimit.isRateLimited).toBe(true);
   });
 });
