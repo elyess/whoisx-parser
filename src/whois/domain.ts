@@ -246,40 +246,53 @@ function extractDnssec(extracted: ExtractedFields): ParsedDnssec | undefined {
 function extractRoleContact(
   extracted: ExtractedFields,
   role: ContactRole,
-  prefix: string,
+  prefixes: readonly string[],
 ): ParsedContact | undefined {
   const { fields } = extracted;
-  const handle = firstField(fields, [
-    `registry ${prefix} id`,
-    `${prefix} id`,
-    `${prefix}.handle`,
-  ]);
+  const handle = firstField(
+    fields,
+    prefixes.flatMap((p) => [`registry ${p} id`, `${p} id`, `${p}.handle`]),
+  );
   const name = firstField(fields, [
-    `${prefix} name`,
-    `${prefix}.name`,
+    ...prefixes.flatMap((p) => [`${p} name`, `${p}.name`]),
     ...(role === 'registrant' ? ['registrant', 'owner'] : []),
   ]);
-  const organization = firstField(fields, [
-    `${prefix} organization`,
-    `${prefix} org`,
-    `${prefix}.organization`,
-  ]);
-  const email = firstField(fields, [`${prefix} email`, `${prefix}.email`, `${prefix}.e-mail`]);
-  const phone = firstField(fields, [`${prefix} phone`, `${prefix}.phone`]);
-  const fax = firstField(fields, [`${prefix} fax`, `${prefix}.fax`]);
-  const street = allFields(fields, [`${prefix} street`, `${prefix}.street`, `${prefix}.address`]);
-  const city = firstField(fields, [`${prefix} city`, `${prefix}.city`]);
-  const state = firstField(fields, [
-    `${prefix} state/province`,
-    `${prefix} state`,
-    `${prefix}.state`,
-  ]);
-  const postalCode = firstField(fields, [
-    `${prefix} postal code`,
-    `${prefix} zip`,
-    `${prefix}.postal code`,
-  ]);
-  const country = firstField(fields, [`${prefix} country`, `${prefix}.country`]);
+  const organization = firstField(
+    fields,
+    prefixes.flatMap((p) => [`${p} organization`, `${p} org`, `${p}.organization`]),
+  );
+  const email = firstField(
+    fields,
+    prefixes.flatMap((p) => [`${p} email`, `${p}.email`, `${p}.e-mail`]),
+  );
+  const phone = firstField(
+    fields,
+    prefixes.flatMap((p) => [`${p} phone`, `${p}.phone`]),
+  );
+  const fax = firstField(
+    fields,
+    prefixes.flatMap((p) => [`${p} fax`, `${p}.fax`]),
+  );
+  const street = allFields(
+    fields,
+    prefixes.flatMap((p) => [`${p} street`, `${p}.street`, `${p}.address`]),
+  );
+  const city = firstField(
+    fields,
+    prefixes.flatMap((p) => [`${p} city`, `${p}.city`]),
+  );
+  const state = firstField(
+    fields,
+    prefixes.flatMap((p) => [`${p} state/province`, `${p} state`, `${p}.state`]),
+  );
+  const postalCode = firstField(
+    fields,
+    prefixes.flatMap((p) => [`${p} postal code`, `${p} zip`, `${p}.postal code`]),
+  );
+  const country = firstField(
+    fields,
+    prefixes.flatMap((p) => [`${p} country`, `${p}.country`]),
+  );
 
   if (
     !handle &&
@@ -348,14 +361,14 @@ export function parseWhoisDomain(
   const statuses = dedupeStrings(rawStatuses.map(normalizeEppStatus));
 
   const contacts: ParsedContact[] = [];
-  const rolePairs: Array<[ContactRole, string]> = [
-    ['registrant', 'registrant'],
-    ['admin', 'admin'],
-    ['tech', 'tech'],
-    ['billing', 'billing'],
+  const rolePairs: Array<[ContactRole, readonly string[]]> = [
+    ['registrant', ['registrant']],
+    ['admin', ['admin', 'admin contact', 'administrative contact']],
+    ['tech', ['tech', 'tech contact', 'technical contact']],
+    ['billing', ['billing', 'billing contact']],
   ];
-  for (const [role, prefix] of rolePairs) {
-    const contact = extractRoleContact(extracted, role, prefix);
+  for (const [role, prefixes] of rolePairs) {
+    const contact = extractRoleContact(extracted, role, prefixes);
     if (contact) contacts.push(contact);
   }
 

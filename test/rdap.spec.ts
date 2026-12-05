@@ -74,7 +74,10 @@ describe('rdap/parser & rdap/vcard', () => {
           roles: ['registrar'],
           vcardArray: ['vcard', [['fn', {}, 'text', 'Example Registrar GmbH']]],
           publicIds: [{ type: 'IANA Registrar ID', identifier: '42' }],
-          links: [{ rel: 'about', href: 'https://registrar.example.de' }],
+          links: [
+            { rel: 'self', href: 'https://rdap.example/entity/42' },
+            { rel: 'about', href: 'https://registrar.example.de' },
+          ],
           entities: [
             {
               roles: ['abuse'],

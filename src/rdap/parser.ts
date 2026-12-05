@@ -113,7 +113,10 @@ function extractRdapRegistrar(
   const ianaId = regEntity.publicIds?.find((p) =>
     p.type?.toLowerCase().includes('iana registrar'),
   )?.identifier;
-  const url = regEntity.links?.find((l) => l.rel === 'about' || l.rel === 'self')?.href;
+  const url = (
+    regEntity.links?.find((l) => l.rel === 'about') ??
+    regEntity.links?.find((l) => l.rel === 'self')
+  )?.href;
 
   const abuseChild = regEntity.entities?.find((e) =>
     e.roles?.some((r) => r.toLowerCase() === 'abuse'),

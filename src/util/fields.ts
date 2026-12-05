@@ -68,12 +68,17 @@ export function extractWhoisFields(rawText: string): ExtractedFields {
     // Handle indented continuation lines inside Nominet/EURid/IT/BE/PL section headers
     if (isIndented && activeBlock) {
       addMapValue(blocks, activeBlock, trimmed);
-      // Indented lines can also contain "Key: Value" pairs (e.g. Nominet "Registered on: 01-Aug-1996")
-      const nestedKv = KEY_VALUE_RE.exec(trimmed);
+      // Skip bare IPv6 literals (e.g. "2001:db8::1") and bare URLs ("https://...")
+      const isIpv6Literal =
+        /^[0-9a-f:]+$/i.test(trimmed) && (trimmed.match(/:/g)?.length ?? 0) >= 2;
+      const nestedKv = isIpv6Literal ? null : KEY_VALUE_RE.exec(trimmed);
       if (nestedKv?.[1] && nestedKv[2] !== undefined && nestedKv[2].trim()) {
         const nestedKey = normalizeKey(nestedKv[1]);
-        addMapValue(fields, nestedKey, nestedKv[2]);
-        addMapValue(fields, `${activeBlock}.${nestedKey}`, nestedKv[2]);
+        const nestedVal = nestedKv[2].trim();
+        if (!((nestedKey === 'http' || nestedKey === 'https') && nestedVal.startsWith('//'))) {
+          addMapValue(fields, nestedKey, nestedVal);
+          addMapValue(fields, `${activeBlock}.${nestedKey}`, nestedVal);
+        }
       }
       continue;
     }

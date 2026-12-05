@@ -81,13 +81,21 @@ DNSSEC: signedDelegation
         ns2.example.co.uk
 `;
 
-    const res = parseWhoisDomain(raw, { tld: 'co.uk' });
+    const res = parseWhoisDomain(raw, { tld: 'co.uk', includeRawFields: true });
     expect(res.domain).toBe('example.co.uk');
     expect(res.tld).toBe('co.uk');
     expect(res.registrar?.name).toBe('Nominet UK');
     expect(res.dates.created).toBe('1996-08-01T00:00:00.000Z');
     expect(res.dates.expires).toBe('2026-08-01T00:00:00.000Z');
     expect(res.nameservers.map((n) => n.host)).toEqual(['ns1.example.co.uk', 'ns2.example.co.uk']);
+
+    // Bare URLs and IPv6 addresses inside indented blocks must not pollute rawFields
+    const withBareLines = parseWhoisDomain(
+      'Registrar:\n  Example Registrar\n  https://registrar.example.uk\nName servers:\n  ns1.example.uk\n  2001:db8::1\n',
+      { includeRawFields: true },
+    );
+    expect(withBareLines.rawFields?.['https']).toBeUndefined();
+    expect(withBareLines.rawFields?.['2001']).toBeUndefined();
   });
 
   it('parses DENIC (.de) both registered and free', () => {
@@ -178,6 +186,31 @@ Nameservers:
       name: 'Example Registrar NV',
       url: 'https://registrar.example.be',
     });
+
+    const nicIt = `
+Domain:             example.it
+Status:             ok
+Created:            1999-01-01 00:00:00
+Expire Date:        2026-01-01
+
+Registrant
+  Organization:     Acme Srl
+
+Admin Contact
+  Name:             Mario Rossi
+  Organization:     Acme Srl
+
+Technical Contact
+  Name:             Tech Desk
+  Organization:     Host Srl
+
+Nameservers
+  ns1.example.it
+`;
+    const rIt = parseWhoisDomain(nicIt);
+    expect(rIt.contacts.map((c) => c.role)).toEqual(['registrant', 'admin', 'tech']);
+    expect(rIt.contacts.find((c) => c.role === 'admin')?.name).toBe('Mario Rossi');
+    expect(rIt.contacts.find((c) => c.role === 'tech')?.name).toBe('Tech Desk');
   });
 
   it('handles available, rate-limited, reserved, and unparseable date warnings cleanly', () => {
